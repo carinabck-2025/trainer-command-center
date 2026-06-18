@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trainer Command Center | Enterprise LMS Dashboard</title>
+  <style>
+    :root {
+      --blue: #09255a;
+      --teal: #00aca6;
+      --dark: #081525;
+      --slate: #526173;
+      --muted: #718096;
+      --bg: #eef5f8;
+      --card: #ffffff;
+      --line: rgba(9,37,90,.12);
+      --soft-blue: rgba(9,37,90,.08);
+      --soft-teal: rgba(0,172,166,.12);
+      --shadow: 0 22px 70px rgba(9,37,90,.14);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--dark);
+      background:
+        radial-gradient(circle at top left, rgba(0,172,166,.18), transparent 32%),
+        radial-gradient(circle at top right, rgba(9,37,90,.18), transparent 35%),
+        linear-gradient(135deg, #f7fbfc, var(--bg));
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    aside.sidebar {
+      background: linear-gradient(180deg, var(--blue), #061936);
+      color: white;
+      padding: 28px 22px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .brand-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--teal);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 950;
+      box-shadow: 0 14px 34px rgba(0,172,166,.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.08;
+      letter-spacing: -.5px;
+    }
+
+    .brand small {
+      color: rgba(255,255,255,.72);
+      font-weight: 700;
+    }
+
+    .nav-section {
+      margin: 24px 0 10px;
+      color: rgba(255,255,255,.48);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .nav-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin: 7px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(255,255,255,.86);
+      font-weight: 800;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: rgba(255,255,255,.11);
+      color: white;
+    }
+
+    .nav-item span:last-child {
+      color: var(--teal);
+      font-size: 12px;
+    }
+
+    .main {
+      padding: 30px clamp(20px, 3vw, 44px) 42px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .page-title h2 {
+      margin: 0;
+      color: var(--blue);
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -1.5px;
+    }
+
+    .page-title p {
+      margin: 6px 0 0;
+      color: var(--slate);
+      font-weight: 650;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      border-radius: 14px;
+    }
+
+    .btn {
+      border: 0;
+      color: white;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      padding: 12px 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 14px 28px rgba(9,37,90,.18);
+    }
+
+    .btn.secondary {
+      color: var(--blue);
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 22px;
+    }
+
+    .card {
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-card {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 18px;
+      background: linear-gradient(135deg, var(--blue), #0c397f);
+      color: white;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      bottom: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(0,172,166,.25);
+    }
+
+    .hero-card h3 {
+      font-size: 32px;
+      letter-spacing: -.9px;
+      margin: 0 0 8px;
+    }
+
+    .hero-card p {
+      color: rgba(255,255,255,.76);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .hero-card .mini-panel {
+      background: rgba(255,255,255,.11);
+      border: 1px solid rgba(255,255,255,.18);
+      padding: 16px;
+      border-radius: 18px;
+      z-index: 1;
+    }
+
+    .mini-panel strong {
+      display: block;
+      font-size: 38px;
+      color: var(--teal);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 18px 0 22px;
+    }
+
+    .metric {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .metric small {
+      color: var(--muted);
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: 11px;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--blue);
+      font-size: 31px;
+      margin-top: 8px;
+    }
+
+    .metric .trend {
+      color: var(--teal);
+      font-weight: 850;
+      margin-top: 5px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      color: var(--blue);
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-weight: 950;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: white;
+      padding: 12px 13px;
+      color: var(--dark);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(0,172,166,.13);
+    }
+
+    textarea { min-height: 78px; resize: vertical; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stack { display: grid; gap: 11px; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 170px;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--blue);
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--blue);
+      color: white;
+      border-color: var(--blue);
+    }
+
+    .task-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .task {
+      background: white;
+      border: 1px solid var(--line);
+      border-left: 7px solid var(--teal);
+      border-radius: 18px;
+      padding: 16px;
+      display: grid;
+      gap: 11px;
+    }
+
+    .task.high { border-left-color: var(--blue); }
+
+    .task.completed { opacity: .65; }
+
+    .task.completed h4 { text-decoration: line-through; }
+
+    .task-top {
+      display: flex;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .check {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 2px solid var(--teal);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 950;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .completed .check {
+      background: var(--teal);
+    }
+
+    .task h4 {
+      margin: 0;
+      color: var(--blue);
+      font-size: 18px;
+    }
+
+    .task p {
+      margin: 4px 0 0;
+      color: var(--slate);
+      line-height: 1.45;
+    }
+
+    .badges {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--soft-blue);
+      color: var(--blue);
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .badge.teal {
+      background: var(--soft-teal);
+      color: #007a76;
+    }
+
+    .badge.urgent {
+      background: rgba(9,37,90,.14);
+      color: var(--blue);
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--blue);
+      padding: 8px 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .empty {
+      border: 1px dashed rgba(9,37,90,.28);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255,255,255,.6);
+    }
+
+    .support-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .support-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 126px;
+    }
+
+    .support-card h4 {
+      margin: 0 0 7px;
+      color: var(--blue);
+    }
+
+    .support-card p {
+      margin: 0;
+      color: var(--slate);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .progress-shell {
+      height: 12px;
+      background: rgba(9,37,90,.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      transition: .25s ease;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 11px;
+    }
+
+    .timeline-item {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px;
+    }
+
+    .timeline-item b { color: var(--teal); }
+
+    .audit-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .audit-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px;
+      color: var(--slate);
+      font-weight: 750;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+
+    .status-dot.blue { background: var(--blue); }
+
+    @media (max-width: 1180px) {
+      .app-shell { grid-template-columns: 1fr; }
+      aside.sidebar { position: relative; height: auto; }
+      .dashboard-grid, .hero-card { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 700px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .metrics, .support-grid, .form-grid, .toolbar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">TC</div>
+        <div>
+          <h1>Trainer Command Center</h1>
+          <small>Instructor Support Dashboard</small>
+        </div>
+      </div>
+
+      <div class="nav-section">Workspace</div>
+      <div class="nav-item active">Dashboard <span>Live</span></div>
+      <div class="nav-item">Training Prep <span>4</span></div>
+      <div class="nav-item">Group Instruction <span>2</span></div>
+      <div class="nav-item">Coaching Logs <span>3</span></div>
+      <div class="nav-item">Process Audits <span>5</span></div>
+
+      <div class="nav-section">Resources</div>
+      <div class="nav-item">Instructor Guides <span>12</span></div>
+      <div class="nav-item">Handouts <span>8</span></div>
+      <div class="nav-item">Job Aids <span>16</span></div>
+      <div class="nav-item">Assessments <span>7</span></div>
+
+      <div class="nav-section">Portfolio Note</div>
+      <div style="color:rgba(255,255,255,.72);line-height:1.5;font-size:14px;">
+        Example instructor support material showing how training teams can organize prep work, audits, coaching, and development tasks.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="page-title">
+          <h2>Enterprise Learning Operations</h2>
+          <p>Centralized dashboard for instructor readiness, classroom logistics, coaching, and process audit follow-up.</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn secondary" onclick="exportTasks()">Export Tasks</button>
+          <button class="btn" onclick="loadDemo()">Reset Demo</button>
+        </div>
+      </div>
+
+      <section class="card hero-card">
+        <div>
+          <h3>Instructor Support Materials Hub</h3>
+          <p>
+            Track training preparation, group instruction activities, coaching moments, process audits, and professional development in one enterprise-ready workspace.
+          </p>
+        </div>
+        <div class="mini-panel">
+          <small>Overall Completion</small>
+          <strong id="heroRate">0%</strong>
+          <div class="progress-shell"><div class="progress-bar" id="progress"></div></div>
+        </div>
+      </section>
+
+      <section class="metrics">
+        <div class="metric"><small>Open Tasks</small><strong id="openCount">0</strong><div class="trend">Active workload</div></div>
+        <div class="metric"><small>High Priority</small><strong id="highCount">0</strong><div class="trend">Needs attention</div></div>
+        <div class="metric"><small>Due Soon</small><strong id="soonCount">0</strong><div class="trend">Next 7 days</div></div>
+        <div class="metric"><small>Completed</small><strong id="doneCount">0</strong><div class="trend">Closed items</div></div>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="stack">
+          <div class="card">
+            <h3 class="section-title">Task Management Console</h3>
+
+            <div class="toolbar">
+              <input id="search" placeholder="Search instructor tasks, tags, notes..." oninput="render()" />
+              <select id="sort" onchange="render()">
+                <option value="smart">Smart Sort</option>
+                <option value="due">Due Date</option>
+                <option value="priority">Priority</option>
+                <option value="category">Category</option>
+              </select>
+            </div>
+
+            <div class="chips">
+              <button class="chip active" data-filter="all" onclick="setFilter('all')">All</button>
+              <button class="chip" data-filter="active" onclick="setFilter('active')">Active</button>
+              <button class="chip" data-filter="completed" onclick="setFilter('completed')">Completed</button>
+              <button class="chip" data-filter="high" onclick="setFilter('high')">High Priority</button>
+              <button class="chip" data-filter="today" onclick="setFilter('today')">Due Today</button>
+            </div>
+
+            <div id="tasks" class="task-list"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Instructor Support Materials</h3>
+            <div class="support-grid">
+              <div class="support-card">
+                <h4>Classroom Readiness Checklist</h4>
+                <p>Room booked, roster confirmed, technology tested, facilitator deck prepared, learner materials printed.</p>
+              </div>
+              <div class="support-card">
+                <h4>Coaching Observation Guide</h4>
+                <p>Capture performance behaviors, provide feedback, document strengths, and assign follow-up practice.</p>
+              </div>
+              <div class="support-card">
+                <h4>Process Audit Tracker</h4>
+                <p>Document observed workflow gaps, system issues, safety concerns, and corrective training actions.</p>
+              </div>
+              <div class="support-card">
+                <h4>Professional Development Plan</h4>
+                <p>Track courses, conferences, certifications, and skill-building activities for instructors and trainers.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="stack">
+          <div class="card">
+            <h3 class="section-title">Create Instructor Task</h3>
+            <div class="stack">
+              <input id="title" placeholder="Task title" />
+              <textarea id="desc" placeholder="Instructional notes, materials, or follow-up details"></textarea>
+              <div class="form-grid">
+                <select id="priority">
+                  <option value="high">High Priority</option>
+                  <option value="medium" selected>Medium Priority</option>
+                  <option value="low">Low Priority</option>
+                </select>
+                <select id="category">
+                  <option>Training Preparation</option>
+                  <option>Group Instruction</option>
+                  <option>Coaching</option>
+                  <option>Process Audit</option>
+                  <option>Professional Development</option>
+                </select>
+              </div>
+              <input id="due" type="date" />
+              <input id="tags" placeholder="Tags, comma separated" />
+              <button class="btn" onclick="addTask()">Add Instructor Task</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Upcoming Deadlines</h3>
+            <div id="timeline" class="timeline"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Audit & Coaching Snapshot</h3>
+            <div class="audit-list">
+              <div class="audit-row"><span class="status-dot"></span><span>Loading dock observation</span><b>Open</b></div>
+              <div class="audit-row"><span class="status-dot blue"></span><span>New hire coaching notes</span><b>Draft</b></div>
+              <div class="audit-row"><span class="status-dot"></span><span>Handout packet review</span><b>Ready</b></div>
+              <div class="audit-row"><span class="status-dot blue"></span><span>Fall semester enrollment</span><b>Due</b></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('trainerCommandCenterV3') || '[]');
+    let currentFilter = 'all';
+    const priorityRank = { high: 1, medium: 2, low: 3 };
+
+    function today() {
+      return new Date().toISOString().slice(0,10);
+    }
+
+    function addDays(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0,10);
+    }
+
+    function save() {
+      localStorage.setItem('trainerCommandCenterV3', JSON.stringify(tasks));
+      render();
+    }
+
+    function addTask() {
+      const title = document.getElementById('title').value.trim();
+      if (!title) return alert('Please enter a task title.');
+
+      tasks.push({
+        id: crypto.randomUUID(),
+        title,
+        desc: document.getElementById('desc').value.trim(),
+        priority: document.getElementById('priority').value,
+        category: document.getElementById('category').value,
+        due: document.getElementById('due').value,
+        tags: document.getElementById('tags').value.split(',').map(t => t.trim()).filter(Boolean),
+        completed: false,
+        created: new Date().toISOString()
+      });
+
+      ['title','desc','due','tags'].forEach(id => document.getElementById(id).value = '');
+      save();
+    }
+
+    function loadDemo() {
+      tasks = [
+        {
+          id: crypto.randomUUID(),
+          title: 'Book a classroom for group training',
+          desc: 'Confirm room capacity, seating layout, projector access, whiteboard availability, and instructor station setup.',
+          priority: 'high',
+          category: 'Training Preparation',
+          due: today(),
+          tags: ['classroom','logistics'],
+          completed: false,
+          created: new Date().toISOString()
+        },
+        {
+          id: crypto.randomUUID(),
+          title: 'Print handouts for group training',
+          desc: 'Print participant guides, quick reference sheets, sign-in sheet, and evaluation forms.',
+          priority: 'medium',
+          category: 'Training Preparation',
+          due: addDays(2),
+          tags: ['handouts','materials'],
+          completed: false,
+          created: new Date().toISOString()
+        },
+        {
+          id: crypto.randomUUID(),
+          title: 'Observe loading dock processes',
+          desc: 'Watch the end-to-end workflow, document process gaps, identify coaching opportunities, and note system friction points.',
+          priority: 'high',
+          category: 'Process Audit',
+          due: addDays(1),
+          tags: ['audit','operations','loading dock'],
+          completed: false,
+          created: new Date().toISOString()
+        },
+        {
+          id: crypto.randomUUID(),
+          title: 'Register for fall semester classes',
+          desc: 'Select courses that support instructional design, adult learning, technology, or training leadership goals.',
+          priority: 'medium',
+          category: 'Professional Development',
+          due: addDays(7),
+          tags: ['education','development'],
+          completed: false,
+          created: new Date().toISOString()
+        }
+      ];
+      save();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.filter === filter));
+      render();
+    }
+
+    function filteredTasks() {
+      const q = document.getElementById('search')?.value.toLowerCase() || '';
+      let list = tasks.filter(t => {
+        const text = [t.title, t.desc, t.category, t.priority, ...(t.tags || [])].join(' ').toLowerCase();
+        const matchesSearch = text.includes(q);
+        const matchesFilter =
+          currentFilter === 'all' ||
+          (currentFilter === 'active' && !t.completed) ||
+          (currentFilter === 'completed' && t.completed) ||
+          (currentFilter === 'high' && t.priority === 'high') ||
+          (currentFilter === 'today' && t.due === today());
+        return matchesSearch && matchesFilter;
+      });
+
+      const sort = document.getElementById('sort')?.value || 'smart';
+      list.sort((a,b) => {
+        if (sort === 'priority') return priorityRank[a.priority] - priorityRank[b.priority];
+        if (sort === 'due') return (a.due || '9999').localeCompare(b.due || '9999');
+        if (sort === 'category') return a.category.localeCompare(b.category);
+        return (a.completed - b.completed) || priorityRank[a.priority] - priorityRank[b.priority] || (a.due || '9999').localeCompare(b.due || '9999');
+      });
+      return list;
+    }
+
+    function render() {
+      const list = filteredTasks();
+      const container = document.getElementById('tasks');
+
+      if (!list.length) {
+        container.innerHTML = '<div class="empty">No instructor tasks match this view.</div>';
+      } else {
+        container.innerHTML = list.map(t => `
+          <article class="task ${t.priority === 'high' ? 'high' : ''} ${t.completed ? 'completed' : ''}">
+            <div class="task-top">
+              <div class="check" onclick="toggleComplete('${t.id}')">${t.completed ? '✓' : ''}</div>
+              <div>
+                <h4>${escapeHtml(t.title)}</h4>
+                ${t.desc ? `<p>${escapeHtml(t.desc)}</p>` : ''}
+              </div>
+            </div>
+            <div class="badges">
+              <span class="badge urgent">${t.priority.toUpperCase()}</span>
+              <span class="badge teal">${escapeHtml(t.category)}</span>
+              ${t.due ? `<span class="badge">Due ${t.due}</span>` : ''}
+              ${(t.tags || []).map(tag => `<span class="badge">#${escapeHtml(tag)}</span>`).join('')}
+            </div>
+            <div class="task-actions">
+              <button class="small-btn" onclick="toggleComplete('${t.id}')">${t.completed ? 'Reopen' : 'Mark Complete'}</button>
+              <button class="small-btn" onclick="boostTask('${t.id}')">Escalate</button>
+              <button class="small-btn" onclick="duplicateTask('${t.id}')">Duplicate</button>
+              <button class="small-btn" onclick="deleteTask('${t.id}')">Delete</button>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      updateMetrics();
+      updateTimeline();
+    }
+
+    function updateMetrics() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.completed).length;
+      const open = total - done;
+      const high = tasks.filter(t => !t.completed && t.priority === 'high').length;
+      const soon = tasks.filter(t => !t.completed && t.due && daysUntil(t.due) <= 7).length;
+      const rate = total ? Math.round(done / total * 100) : 0;
+
+      document.getElementById('openCount').textContent = open;
+      document.getElementById('highCount').textContent = high;
+      document.getElementById('soonCount').textContent = soon;
+      document.getElementById('doneCount').textContent = done;
+      document.getElementById('heroRate').textContent = rate + '%';
+      document.getElementById('progress').style.width = rate + '%';
+    }
+
+    function daysUntil(dateStr) {
+      const start = new Date(today());
+      const end = new Date(dateStr);
+      return Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+    }
+
+    function updateTimeline() {
+      const upcoming = [...tasks]
+        .filter(t => t.due && !t.completed)
+        .sort((a,b) => a.due.localeCompare(b.due))
+        .slice(0,5);
+
+      document.getElementById('timeline').innerHTML = upcoming.length
+        ? upcoming.map(t => `
+          <div class="timeline-item">
+            <b>${t.due}</b><br>
+            ${escapeHtml(t.title)}<br>
+            <small>${escapeHtml(t.category)} · ${t.priority}</small>
+          </div>
+        `).join('')
+        : '<div class="empty">No upcoming instructor deadlines.</div>';
+    }
+
+    function toggleComplete(id) {
+      tasks = tasks.map(t => t.id === id ? {...t, completed: !t.completed} : t);
+      save();
+    }
+
+    function boostTask(id) {
+      tasks = tasks.map(t => t.id === id ? {...t, priority: 'high'} : t);
+      save();
+    }
+
+    function duplicateTask(id) {
+      const t = tasks.find(item => item.id === id);
+      if (!t) return;
+      tasks.push({...t, id: crypto.randomUUID(), title: t.title + ' copy', completed: false});
+      save();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      save();
+    }
+
+    function exportTasks() {
+      const blob = new Blob([JSON.stringify(tasks, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'trainer-command-center-tasks.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+    }
+
+    if (!tasks.length) loadDemo();
+    render();
+  </script>
+</body>
+</html>
